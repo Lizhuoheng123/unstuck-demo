@@ -34,8 +34,8 @@
 - **结构变化**：顶栏 5 个胶囊 → 语言分段控件 + `⋯` popover；「作业要求 / 复习资料」大输入框 → 默认折叠的 `+ 补充要求或上传文档` 胶囊；模型设置 → 居中玻璃弹窗
 - **修掉的三个坑**：① 纸面噪声 `multiply` 不透明度 0.55 让整张卡发灰，降到 0.09；② 折叠面板用 `grid-template-rows: 0fr→1fr` 时，`overflow:hidden` 作为 grid item 使 min-content 归零，面板塌成 28px，改为 JS 实测 `scrollHeight` 过渡；③ `prefers-reduced-motion` 只归零 `animation-duration` 没归零 `animation-delay`，导致带错峰延迟的步骤卡永远停在 `opacity:0`
 - **怎么验证的**：Chrome 无头截图核对 1440 / 1280 / 500 三个宽度与「空态 / 队列 / 全部完成 / 材料展开 / 菜单 / 设置弹窗」六个状态；另跑了一段端到端自检脚本，逐项点击语言切换、菜单开关、折叠展开、弹窗开关、自动演示，控制台零报错
-- **提交**：（提交后补）
-- **退回去**：`git revert <hash>`（或 `git checkout 3a13efa -- index.html README.md`）
+- **提交**：`7660661`（分支 `feat/liquid-glass-ui`）
+- **退回去**：`git revert 7660661`（或 `git checkout 3a13efa -- index.html README.md CHANGELOG.md`）
 
 ---
 
