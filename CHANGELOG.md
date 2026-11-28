@@ -25,6 +25,20 @@
 
 ---
 
+## 2026-11-28 · Lizhuoheng
+
+- **改了什么**：`index.html` 界面层全面重构为 Apple Liquid Glass——重写整个 `<style>`（约 1400 行）与 `<body>` 标记；新增 `DESIGN.md` 作为界面唯一规范；README 的「界面约定」章节整段替换并注明必须先读 `DESIGN.md`
+- **为什么**：旧版是 Hallmark Furrow 的纸张风，视觉偏平、信息噪点多、首屏被「作业要求」大输入框占掉三分之一。本次按「突出任务重点 + 高级感」重做：环境光晕、玻璃材质族、编辑级排版、渐进式披露、iOS 分段控件
+- **影响了谁**：只改样式与界面结构；业务逻辑（接口 / 模型回落 / 中英切换 / 计时 / 换一步 / 排序 / 编辑 / 删除 / 上传 / 产物生成 / 音效 / 自动演示）全部保留。JSON 键、`localStorage` 键、`/api/chat` 协议均未变
+- **具体删掉了什么**：Logo 旁副标题、「第 1 步 · 只需要说一句话」、标题下的解释句、主按钮下的演示走法、页面底部两段技术声明（移入设置弹窗底部 11px 灰字）、右侧空态的三条占位行与重复提示
+- **结构变化**：顶栏 5 个胶囊 → 语言分段控件 + `⋯` popover；「作业要求 / 复习资料」大输入框 → 默认折叠的 `+ 补充要求或上传文档` 胶囊；模型设置 → 居中玻璃弹窗
+- **修掉的三个坑**：① 纸面噪声 `multiply` 不透明度 0.55 让整张卡发灰，降到 0.09；② 折叠面板用 `grid-template-rows: 0fr→1fr` 时，`overflow:hidden` 作为 grid item 使 min-content 归零，面板塌成 28px，改为 JS 实测 `scrollHeight` 过渡；③ `prefers-reduced-motion` 只归零 `animation-duration` 没归零 `animation-delay`，导致带错峰延迟的步骤卡永远停在 `opacity:0`
+- **怎么验证的**：Chrome 无头截图核对 1440 / 1280 / 500 三个宽度与「空态 / 队列 / 全部完成 / 材料展开 / 菜单 / 设置弹窗」六个状态；另跑了一段端到端自检脚本，逐项点击语言切换、菜单开关、折叠展开、弹窗开关、自动演示，控制台零报错
+- **提交**：（提交后补）
+- **退回去**：`git revert <hash>`（或 `git checkout 3a13efa -- index.html README.md`）
+
+---
+
 ## 2026-11-27 · Lizhuoheng
 
 - **改了什么**：新增 `CHANGELOG.md`、`.github/PULL_REQUEST_TEMPLATE.md`；`CONTRIBUTING.md` 加了两节「每次改动前后各存一次」和「怎么找回旧版本」；README 补了指向这两份文档的入口
