@@ -2104,6 +2104,105 @@ html { scroll-padding-bottom: var(--chat-space); }
   .candle-stack { left: 73%; }
 }
 
+/* Full-window focus view uses the current progress scene. */
+#focusOpen { margin-left: auto; white-space: nowrap; }
+@media (max-width: 62rem) { #focusOpen { display: none; } }
+html:has(.focus-dialog[open]) { overflow: hidden; }
+.focus-dialog {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  isolation: isolate; color: #f4f9fc; background: #081724;
+}
+.focus-dialog[open] { display: grid; place-items: center; }
+.focus-dialog::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 49% 47%, #04101972, transparent 66%),
+    linear-gradient(180deg, #020a133d, transparent 35%, #020a135c);
+}
+.focus-dialog:has(.iceberg[data-scene="candle"]) { color: var(--study-ink); }
+.focus-dialog:has(.iceberg[data-scene="candle"])::before {
+  background: radial-gradient(ellipse at 48% 48%, #120a0580, transparent 66%),
+    linear-gradient(180deg, #120a0548, transparent 35%, #120a055c);
+}
+.focus-dialog .iceberg {
+  --iceberg-width: min(51vw, 82vh, 56rem);
+  --iceberg-inset: 3%;
+  position: absolute; inset: 0; min-height: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none;
+}
+.focus-dialog .iceberg > :not(.iceberg-view) { display: none; }
+.focus-dialog .scene { background-size: cover; }
+.focus-dialog .scene-iceberg { background-position: center var(--iceberg-horizon); }
+.focus-dialog .scene-iceberg::before {
+  content: ""; position: absolute; inset: 0; background: inherit;
+  mask-image: linear-gradient(transparent 75%, black 82%);
+  transform-origin: 50% 75%;
+  animation: focus-tide 12s ease-in-out infinite alternate;
+}
+@keyframes focus-tide {
+  from { transform: translateX(-.7%) scale(1.045, 1); }
+  to   { transform: translateX(.7%) scale(1.07, 1.045); }
+}
+.focus-dialog .iceberg-water::after { animation: focus-ripples 9s ease-in-out infinite alternate; }
+@keyframes focus-ripples {
+  from { opacity: .14; transform: translateX(-2%) scaleX(.94); }
+  to   { opacity: .34; transform: translateX(2%) scaleX(1.06); }
+}
+.focus-dialog .scene-candle { background-position: center 83%; }
+.focus-dialog .candle-stack {
+  --holder-height: clamp(48px, 9vh, 104px);
+  --wax-length: clamp(120px, 27vh, 340px);
+  bottom: 13%; left: 79%; width: clamp(115px, 15vw, 245px);
+}
+.focus-dialog .candle-wax { width: clamp(48px, 5.9vw, 104px); }
+.focus-dialog .candle-flame {
+  left: 50%; margin-left: -14px; width: 28px; height: 58px;
+  box-shadow: 0 0 38px 13px var(--flame-halo), 0 0 104px 42px var(--flame-halo);
+}
+.focus-content {
+  position: relative; z-index: 2; display: grid; justify-items: center;
+  width: min(82vw, 32rem); text-align: center;
+}
+.focus-step {
+  max-width: 100%; margin: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere;
+  font-size: clamp(.95rem, 2vmin, 1.3rem); font-weight: 550;
+  text-shadow: 0 1px 14px #01050bba;
+}
+.focus-clock {
+  margin: .06em 0 .18em; font-variant-numeric: tabular-nums;
+  font-size: clamp(3rem, 13vmin, 9rem); font-weight: 620;
+  line-height: 1.1; letter-spacing: -.055em;
+  text-shadow: 0 5px 35px #01050b8a;
+}
+.focus-dialog button { color: inherit; cursor: pointer; font: inherit; }
+.focus-return {
+  position: absolute; z-index: 2; top: clamp(14px, 3vh, 32px); right: clamp(14px, 3vw, 40px);
+  min-height: 38px; padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid #ffffff45; background: #11192360;
+}
+.focus-dialog .focus-done {
+  min-width: 112px; min-height: 40px; padding: 0 18px; border: 1px solid transparent;
+  border-radius: var(--r-pill); background: #edf6fd; color: #112632;
+  font-size: .9rem; font-weight: 650;
+}
+.focus-dialog:has(.iceberg[data-scene="candle"]) .focus-done { background: #f9e8cf; color: #29170b; }
+.focus-dialog .focus-stuck {
+  margin-top: 7px; min-height: 34px; padding: 0 12px;
+  border: 0; background: transparent; font-size: .8rem;
+  text-shadow: 0 1px 12px #01050b;
+}
+.focus-dialog button:hover { filter: brightness(1.12); }
+.focus-stuck:hover { text-decoration: underline; }
+.focus-dialog button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .focus-dialog .scene-iceberg::before,
+  .focus-dialog .iceberg-water::after,
+  .focus-dialog .candle-flame { animation: none; }
+}
+
 /* Personal appearance: independent of task state and progress scene colours. */
 :root {
   --theme-orange: oklch(68% .185 42); --theme-purple: oklch(53% .19 300);
@@ -2365,7 +2464,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       </div>
       <div id="actList"></div>
       <div class="live" id="live">
-        <div class="livetime"><b id="clock">00:00</b><span id="timerStatus" role="status" data-i18n="live.timer">正向计时，不倒数</span></div>
+        <div class="livetime"><b id="clock">00:00</b><span id="timerStatus" role="status" data-i18n="live.timer">正向计时，不倒数</span><button type="button" class="tmicro" id="focusOpen" aria-haspopup="dialog" data-i18n="focus.title" hidden>专注模式</button></div>
         <p class="target-summary" id="targetSummary"></p>
         <p class="time-overtime" id="timeOvertime"></p>
         <div class="time-notice" id="timeNotice" hidden>
@@ -2504,6 +2603,16 @@ html { scroll-padding-bottom: var(--chat-space); }
       <button type="submit" class="dlg-go" id="granConfirm" data-i18n="btn.start">开始拆解</button>
     </div>
   </form>
+</dialog>
+
+<dialog class="focus-dialog" id="focusDlg" aria-label="专注模式" data-i18n-aria="focus.title">
+  <button type="button" class="focus-return" id="focusBack" data-i18n="focus.back" autofocus>返回任务</button>
+  <div class="focus-content">
+    <p class="focus-step" id="focusStep"></p>
+    <b class="focus-clock" id="focusClock" role="timer">00:00</b>
+    <button type="button" class="focus-done" id="focusDone" data-i18n="btn.done">做完了</button>
+    <button type="button" class="focus-stuck" id="focusStuck" data-i18n="btn.stuck">卡住了</button>
+  </div>
 </dialog>
 
 <div class="dlg" id="stuckDlg" hidden>
@@ -2751,6 +2860,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       "think.0":"先看这件事最后要交什么","think.1":"切成一块一块能交出去的东西","think.2":"把第一块压到 2 分钟以内",
       "think.note":"模型正在拆解，可能需要十几秒，已用","think.noteAfter":"秒","think.skip":"先看预置版本",
       "live.timer":"正向计时，不倒数","btn.done":"做完了","btn.stuck":"卡住了","btn.rebuild":"整批重拆",
+      "focus.title":"专注模式","focus.back":"返回任务",
       "iceberg.title":"任务冰山","scene.iceberg":"冰山","scene.candle":"蜡烛","scene.title.candle":"任务蜡烛","iceberg.idle":"等待任务","iceberg.preparing":"正在拆解任务…",
       "iceberg.progress":function(d,n){ return "已完成 " + d + " / " + n + " 步"; },"iceberg.finished":function(d){ return "全部 " + d + " 步已完成"; },
       "limit.label":"本步目标","limit.min":function(n){ return n + " 分钟"; },"limit.custom":"自定义",
@@ -2873,6 +2983,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       "think.0":"First: what has to be handed in","think.1":"Cut it into pieces you can hand in","think.2":"Squeeze the first piece under 2 minutes",
       "think.note":"The model is breaking it down. This can take a little while. Elapsed","think.noteAfter":"s","think.skip":"See the preset version",
       "live.timer":"counts up, never down","btn.done":"Done","btn.stuck":"Stuck","btn.rebuild":"Re-break all",
+      "focus.title":"Focus mode","focus.back":"Back to task",
       "iceberg.title":"Task iceberg","scene.iceberg":"Iceberg","scene.candle":"Candle","scene.title.candle":"Task candle","iceberg.idle":"Waiting for a task","iceberg.preparing":"Breaking down your task…",
       "iceberg.progress":function(d,n){ return d + " of " + n + " steps complete"; },"iceberg.finished":function(d){ return "All " + d + " steps done"; },
       "limit.label":"Step target","limit.min":function(n){ return n + " min"; },"limit.custom":"Custom",
@@ -3206,6 +3317,7 @@ html { scroll-padding-bottom: var(--chat-space); }
   const chatProposals = new WeakMap();
   let chatOwner = null;
   const desktopLayout = window.matchMedia("(min-width: 62.01rem)");
+  let focusOwner = null;
 
   let saveTimer = null;
   function scheduleSave(){
@@ -4444,7 +4556,10 @@ html { scroll-padding-bottom: var(--chat-space); }
         const picker = el.querySelector('.target-picker');
         if(picker) bindTargetPicker(picker, a);
         if(state.paused) el.querySelectorAll('[data-act]').forEach(function(b){ b.disabled = true; });
-        el.querySelector(".go").addEventListener("click", function(){ startStep(idx); });
+        el.querySelector(".go").addEventListener("click", function(){
+          startStep(idx);
+          openFocusMode();
+        });
         el.querySelector('[data-act="swap"]').addEventListener("click", function(){ swapStep(idx); });
         el.querySelector('[data-act="edit"]').addEventListener("click", function(){ editStep(idx); });
         el.querySelector('[data-act="del"]').addEventListener("click", function(){ delStep(idx); });
@@ -4539,11 +4654,43 @@ html { scroll-padding-bottom: var(--chat-space); }
     $("#extendTwo").disabled = $("#extendFive").disabled = !visible || goal >= 86400;
   }
 
+  function renderElapsed(){
+    const time = fmt(state.elapsed || 0);
+    $("#clock").textContent = time;
+    if(focusOwner === state) $("#focusClock").textContent = time;
+  }
+
+  function openFocusMode(){
+    const dialog = $("#focusDlg");
+    const step = state.actions[state.cursor];
+    if(!desktopLayout.matches || !state.running || !step || state.demo || tourActive ||
+       dialog.open || typeof dialog.showModal !== "function") return;
+    $("#focusStep").textContent = step.t;
+    dialog.showModal();
+    focusOwner = state;
+    dialog.prepend($("#iceberg"));
+    renderElapsed();
+  }
+
+  function closeFocusMode(){
+    if(!focusOwner) return;
+    focusOwner = null;
+    $(".iceberg-dock").append($("#iceberg"));
+    $("#focusDlg").close();
+  }
+
+  function leaveFocusMode(){
+    closeFocusMode();
+    if(state.running) $("#focusOpen").focus({ preventScroll:true });
+  }
+
   function renderLive(){
     checkTimeLimit(state);
     renderTimeLimit();
     $("#live").classList.toggle("on", state.running || state.paused);
-    $("#clock").textContent = fmt(state.elapsed || 0);
+    $("#focusOpen").hidden = !state.running || !!state.demo;
+    if(focusOwner !== state || !state.running) closeFocusMode();
+    renderElapsed();
     $("#timerStatus").textContent = t(state.paused ? "live.paused" : "live.timer");
     $("#pauseBtn").textContent = t(state.paused ? "btn.resume" : "btn.pause");
     $("#doneBtn").disabled = state.paused;
@@ -4959,7 +5106,6 @@ html { scroll-padding-bottom: var(--chat-space); }
     state.elapsed = 0;
     state.elapsedMs = 0;
     $("#live").classList.add("on");
-    $("#clock").textContent = "00:00";
     beep(520, 0.12);
     startTimer();
     renderSessionList();
@@ -5021,8 +5167,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       }
     });
     if(state.running){
-      const el = $("#clock");
-      if(el) el.textContent = fmt(state.elapsed);
+      renderElapsed();
       renderTimeLimit();
     }
     if(!any){
@@ -5050,6 +5195,7 @@ html { scroll-padding-bottom: var(--chat-space); }
 
   function complete(){
     if(state.paused) return;
+    closeFocusMode();
     const a = state.actions[state.cursor];
     if(!a || a.done){ stopTimer(); state.running = false; return; }
     const now = Date.now();
@@ -5089,6 +5235,7 @@ html { scroll-padding-bottom: var(--chat-space); }
     if(state.paused) return;
     if(!state.actions[state.cursor]) return;
     if(!$("#stuckDlg")) return;
+    closeFocusMode();
     stuckResume = state.running;
     stopTimer();
     const dlg = $("#stuckDlg");
@@ -5864,6 +6011,7 @@ html { scroll-padding-bottom: var(--chat-space); }
   const chatDock = $("#chatDock");
   const desktopChatSlot = $("#desktopChatSlot");
   function placeChat(){
+    if(!desktopLayout.matches) closeFocusMode();
     const focused = chatDock.contains(document.activeElement) ? document.activeElement : null;
     if(desktopLayout.matches) desktopChatSlot.appendChild(chatDock);
     else if(chatDock.parentElement === desktopChatSlot) $("#toast").after(chatDock);
@@ -6100,6 +6248,11 @@ html { scroll-padding-bottom: var(--chat-space); }
   })();
 
   $("#pipBtn").addEventListener("click", openPip);
+  $("#focusOpen").addEventListener("click", openFocusMode);
+  $("#focusBack").addEventListener("click", leaveFocusMode);
+  $("#focusDlg").addEventListener("cancel", function(e){ e.preventDefault(); leaveFocusMode(); });
+  $("#focusDone").addEventListener("click", complete);
+  $("#focusStuck").addEventListener("click", stuck);
   $("#doneBtn").addEventListener("click", complete);
   $("#pauseBtn").addEventListener("click", function(){
     if(state.paused) resumeTask(); else pauseTask();
