@@ -219,7 +219,7 @@ test('language changes on the first paused step keep content and do not call the
   assert.equal(a.el('#pauseBtn').textContent, '继续任务');
 });
 
-test('Stuck restarts its display while total work time retains earlier active intervals', async t => {
+test('Stuck hands the step to a subtask and leaves the original paused with its work time', async t => {
   const a = app(t);
   await a.begin();
   a.click('.act.now .go');
@@ -228,20 +228,34 @@ test('Stuck restarts its display while total work time retains earlier active in
   await a.clock.tickAsync(10000);
   a.click('#pauseBtn');
   await a.clock.tickAsync(2000);
+  const parentId = a.w.localStorage.getItem('uc_active_v1');
   a.click('#stuckBtn');
   assert.equal(a.el('#stuckDlg').hidden, false, 'stuck opens the reason dialog');
   a.click('#stuckOk');
   await a.clock.tickAsync(50);
   assert.equal(a.el('#stuckDlg').hidden, true);
+
+  // The stuck step becomes its own task in the same group; the original is kept, paused.
+  const parent = a.sessions().find(s => s.id === parentId);
+  const child = a.active();
+  assert.notEqual(child.id, parentId, 'stuck switches to a new task');
+  assert.equal(child.task, '写一句实验目的');
+  assert.equal(child.groupId, parent.groupId);
+  assert.equal(parent.paused, true);
+  assert.equal(parent.elapsed, 5, 'the original keeps its active work time');
+
+  // It goes through the normal breakdown flow and starts from zero.
+  assert.equal(a.el('#granDlg').open, true, 'the subtask still picks its granularity');
+  a.click('#granConfirm');
+  await a.clock.tickAsync(2000);
+  assert.equal(a.active().actions.length, 3);
   assert.equal(a.el('#clock').textContent, '00:00');
-  await a.clock.tickAsync(4000);
-  a.click('#pauseBtn');
-  await a.clock.tickAsync(10000);
-  a.click('#pauseBtn');
+  a.click('.act.now .go');
   await a.clock.tickAsync(1000);
   a.click('#doneBtn');
   await a.clock.tickAsync(250);
-  assert.equal(a.active().actions[0].duration, 10);
+  assert.equal(a.active().actions[0].duration, 1);
+  assert.equal(a.sessions().find(s => s.id === parentId).elapsed, 5);
 });
 
 test('completed task sums active time across all steps', async t => {
@@ -306,6 +320,8 @@ test('restart clears only the selected paused task and permits starting again', 
   await a.clock.tickAsync(2000);
   a.click('#pauseBtn');
   a.click('#resetBtn');
+  assert.equal(a.el('#resetDlg').hidden, false, 'clearing asks for confirmation first');
+  a.click('#resetConfirm');
   await a.clock.tickAsync(250);
   assert.equal(a.active().paused, false);
   assert.equal(a.active().actions.length, 0);
@@ -443,7 +459,7 @@ test('background targets and reminders belong to their own tasks', async t => {
   assert.equal(a.sessions().find(s => s.task === '任务 B').actions[0].targetSec, 600);
 });
 
-test('Stuck preserves cumulative target use and language changes preserve reminder state', async t => {
+test('Stuck starts the subtask clock at zero and its reminders survive language changes', async t => {
   const a = app(t);
   await a.begin();
   a.click('.act.now .go');
@@ -451,17 +467,21 @@ test('Stuck preserves cumulative target use and language changes preserve remind
   a.click('#stuckBtn');
   a.click('#stuckOk');
   await a.clock.tickAsync(50);
-  assert.equal(a.el('#clock').textContent, '00:00');
-  assert.match(a.el('#targetSummary').textContent, /01:30.*02:00/);
+  a.click('#granConfirm');
+  await a.clock.tickAsync(2000);
+  assert.equal(a.el('#clock').textContent, '00:00', 'the subtask starts from zero, not from the step it came out of');
+  a.click('.act.now .go');
   await a.clock.tickAsync(30000);
+  assert.match(a.el('#targetSummary').textContent, /00:30.*02:00/);
+  await a.clock.tickAsync(90000);
   assert.equal(a.el('#timeNotice').hidden, false);
   const requests = a.requests();
-  a.click('[data-lang="en"]');
+  a.click('.lang-opt[data-lang="en"]');
   assert.match(a.el('#timeNoticeText').textContent, /Time is up/);
   assert.match(a.el('#targetSummary').textContent, /02:00.*02:00/);
   assert.equal(a.requests(), requests);
   a.click('#dismissTimeNotice');
-  a.click('[data-lang="zh"]');
+  a.click('.lang-opt[data-lang="zh"]');
   assert.equal(a.el('#timeNotice').hidden, true);
 });
 
@@ -479,6 +499,7 @@ test('older saves get a safe default; invalid targets are repaired and extension
   const b = app(t, saved);
   assert.match(b.el('#targetSummary').textContent, /00:01.*02:00/);
   b.click('#resetBtn');
+  b.click('#resetConfirm');
   await b.begin();
   chooseTarget(b, 'custom');
   b.input('#customTarget', '1440');
@@ -490,7 +511,7 @@ test('older saves get a safe default; invalid targets are repaired and extension
 
 test('help explains uploads and the selected step detail is used only after confirmation', async t => {
   const a = app(t, {}, () => null);
-  assert.equal(a.el('#entryBox h1').textContent, '从这里开始');
+  assert.equal(a.el('#entryBox h1').textContent, '哪份作业让你一直没动手？');
   assert.equal(a.el('#taskInput').getAttribute('placeholder'), '任务名称');
   assert.equal(a.el('#matUpload').parentElement.classList.contains('matbox'), true);
   assert.equal(a.el('#emptyHint').textContent, '');

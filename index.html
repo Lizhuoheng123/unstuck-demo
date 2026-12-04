@@ -5071,6 +5071,14 @@ html { scroll-padding-bottom: var(--chat-space); }
       a.block = block;
       state.blocks.push(block);
     }
+    // Each record carries when it was worked on: blockTimeHTML() needs these three,
+    // otherwise the record renders without any time at all.
+    const rec = state.blocks[state.blocks.length - 1];
+    if(rec && rec.elapsed == null){
+      rec.elapsed = dur;
+      rec.startedAt = a.startedAt;
+      rec.finishedAt = now;
+    }
     beep(720, 0.12); beep(980, 0.15, 0.09);
     $("#live").classList.remove("on");
     state.updatedAt = Date.now();
@@ -6276,7 +6284,7 @@ html { scroll-padding-bottom: var(--chat-space); }
     $("#tourTitle").textContent = t(step.title);
     $("#tourText").textContent = t(step.body);
     $("#tourNext").textContent = i === TOUR_STEPS.length - 1 ? t("tour.finish") : t("tour.next");
-    tourTarget.scrollIntoView({ block:"center", inline:"nearest", behavior:"smooth" });
+    if(typeof tourTarget.scrollIntoView === "function") tourTarget.scrollIntoView({ block:"center", inline:"nearest", behavior:"smooth" });
     positionTour(tourTarget);
     setTimeout(function(){ if(tourActive && tourIndex === i) positionTour(tourTarget); }, 280);
   }
