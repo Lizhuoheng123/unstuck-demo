@@ -2194,6 +2194,31 @@ html { scroll-padding-bottom: var(--chat-space); }
   .grp .grp-more, .grp .grp-add, .sess .sess-more, .sess .sess-x { opacity: 0.7; }
   .grp-more, .sess-more, .grp-add { width: 28px; height: 28px; font-size: 15px; }
 }
+/* Optional tool discovery: quiet sidebar ad, never over the task workspace. */
+.sidebar { min-width: 0; align-self: stretch; }
+.tool-ad { margin-top: auto; padding-top: 32px; min-width: 0; }
+.tool-ad-heading { margin: 0 0 12px; font-size: 16px; line-height: 1.55; font-weight: 650; color: var(--ink-2); }
+.tool-ad-card { display: block; width: 100%; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--hair); border-radius: var(--r-3); background: var(--glass-2); box-shadow: var(--inset-hi); cursor: pointer; }
+.tool-ad-card:hover { border-color: var(--accent-deep); }
+.tool-ad-card:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
+.tool-ad-poster { display: block; width: 100%; height: auto; }
+.tool-ad-info { display: block; padding: 12px; }
+.tool-ad-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tool-ad-meta strong { font-size: 15px; font-weight: 650; }
+.tool-ad-badge { padding: 2px 6px; border: 1px solid var(--hair); border-radius: 4px; color: var(--ink-3); font-size: 11px; }
+.tool-ad-link { display: block; margin-top: 6px; color: var(--ink-2); font-size: var(--t-sm); }
+.tool-ad-dialog { width: min(760px, calc(100% - 32px)); max-height: 92dvh; padding: 16px; }
+.tool-ad-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+.tool-ad-dialog .flow-head { margin-bottom: 12px; }
+.tool-ad-dialog .flow-head h2 { font-size: 18px; }
+.tool-ad-full { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(92dvh - 100px); margin-inline: auto; object-fit: contain; }
+@media (max-width: 62rem) {
+  .tool-ad { flex-basis: 100%; width: 100%; margin-top: 16px; padding-top: 0; }
+  .tool-ad-heading { margin-bottom: 8px; }
+  .tool-ad-card { display: flex; align-items: center; }
+  .tool-ad-poster { width: 84px; flex: 0 0 84px; }
+  .tool-ad-info { flex: 1; min-width: 0; padding: 12px 16px; }
+}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
@@ -2276,6 +2301,16 @@ html { scroll-padding-bottom: var(--chat-space); }
       </span>
     </div>
     <div class="session-list" id="sessionList"></div>
+    <section class="tool-ad" aria-labelledby="toolAdTitle">
+      <h2 class="tool-ad-heading" id="toolAdTitle" data-i18n="ad.title">想了解更多自律工具？</h2>
+      <button type="button" class="tool-ad-card" id="toolAdOpen" aria-haspopup="dialog" aria-controls="toolAdDialog" aria-label="查看 FocusDesk 宣传图" data-i18n-aria="ad.open">
+        <img class="tool-ad-poster" src="assets/focusdesk-poster.png" alt="FocusDesk" width="1086" height="1448" loading="lazy" decoding="async">
+        <span class="tool-ad-info">
+          <span class="tool-ad-meta"><strong>FocusDesk</strong><span class="tool-ad-badge" data-i18n="ad.badge">广告</span></span>
+          <span class="tool-ad-link" data-i18n="ad.view">查看完整宣传图</span>
+        </span>
+      </button>
+    </section>
   </aside>
 
   <div class="iceberg-dock">
@@ -2453,6 +2488,14 @@ html { scroll-padding-bottom: var(--chat-space); }
     <button type="submit" id="chatSend" data-i18n="chat.send" disabled>发送</button>
   </form>
 </aside>
+
+<dialog class="flow-dialog tool-ad-dialog" id="toolAdDialog" aria-labelledby="toolAdDialogTitle">
+  <div class="flow-head">
+    <h2 id="toolAdDialogTitle" data-i18n="ad.dialogTitle">FocusDesk · 产品宣传</h2>
+    <button type="button" class="flow-close" id="toolAdClose" aria-label="关闭" data-i18n-aria="help.close">×</button>
+  </div>
+  <img class="tool-ad-full" src="assets/focusdesk-poster.png" alt="FocusDesk：电脑工作台与桌面墨水屏，显示当前任务、进度位置和具体下一步。产品概念示意。" data-i18n-aria="ad.description" width="1086" height="1448" loading="lazy" decoding="async">
+</dialog>
 
 <dialog class="flow-dialog" id="helpDlg" aria-labelledby="helpTitle">
   <div class="flow-head">
@@ -2705,6 +2748,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       "note.title":"完成一步。","note.sub":"不写内容就保留这一步的名字；也可以留下一句话、笔记或链接。","note.placeholder":"例如：写下了开头一句 / 链接：… / 下一步要查…","note.save":"保存记录","note.skip":"保留步骤名","note.saved":"已更新这条记录","note.kept":"已保留步骤名","record.step":"步骤记录",
       "first.title":"第一次使用 Unstuck？","first.body":"要不要先看一遍新手演示？我会用箭头一步步指给你看，从写任务名到保存第一条记录。","first.yes":"是，带我走一遍","first.no":"不用，直接开始","first.demoHint":"正在自动演示：你会看到任务被拆解、步骤自动完成；随时可以点「退出演示」。","first.banner":"演示模式","first.bannerSub":"正在展示 Unstuck 的使用流程，可随时退出。","first.stop":"退出演示","first.stopped":"已退出自动演示",
       "tour.fillTitle":"先写任务名称","tour.fillBody":"此处填写任务名称，比如「物理实验报告」。","tour.startTitle":"选择拆解粒度","tour.startBody":"点这里选择粗略、标准或细致，再点「开始拆解」。","tour.stepsTitle":"这是拆解结果","tour.stepsBody":"AI 会把任务拆成小步骤；先从第一步开始。","tour.doneTitle":"做完一步","tour.doneBody":"点「做完了」，这一步会完成，记录会保存到右边。","tour.recordTitle":"记录会留在这里","tour.recordBody":"每一步都会保留一条记录；没写内容时，就用这一步的名字。","tour.next":"下一步","tour.finish":"开始我的任务","tour.skip":"跳过演示","tour.finished":"演示结束，开始你的任务吧。",
+      "ad.title":"想了解更多自律工具？","ad.open":"查看 FocusDesk 宣传图","ad.badge":"广告","ad.view":"查看完整宣传图","ad.dialogTitle":"FocusDesk · 产品宣传","ad.description":"FocusDesk：电脑工作台与桌面墨水屏，显示当前任务、进度位置和具体下一步。产品概念示意。",
       "settings.title":"设置","settings.appearance":"外观","settings.modelNote":"不填也能用免密钥通道；填自己的接口后优先走你的模型。","settings.done":"完成",
       "reset.title":"清空当前任务？","reset.sub":"这会清空当前任务的任务名、步骤、记录和计时，且不能恢复。其他任务不受影响。","reset.cancel":"取消","reset.confirm":"清空当前任务",
       "cfg.url":"接口地址 endpoint","cfg.urlPh":"默认：text.pollinations.ai/openai（免密钥）",
@@ -2827,6 +2871,7 @@ html { scroll-padding-bottom: var(--chat-space); }
       "note.title":"Step complete.","note.sub":"If you leave it blank, this step's name is kept as the record. You can also add a sentence, note, or link.","note.placeholder":"e.g. wrote the first sentence / link: … / next I need to check…","note.save":"Save note","note.skip":"Keep step name","note.saved":"Record updated","note.kept":"Step name kept","record.step":"Step record",
       "first.title":"First time using Unstuck?","first.body":"Want a quick guided demo? I will point to each part with an arrow, from naming the task to saving the first record.","first.yes":"Yes, walk me through","first.no":"No, start directly","first.demoHint":"Auto demo: you will see a task broken down and steps completed. You can stop at any time.","first.banner":"Demo mode","first.bannerSub":"Showing how Unstuck works; you can stop anytime.","first.stop":"Stop demo","first.stopped":"Auto demo stopped",
       "tour.fillTitle":"Name your task","tour.fillBody":"Type the task here, for example: Physics lab report.","tour.startTitle":"Choose step detail","tour.startBody":"Choose coarse, standard, or fine, then click Break into steps.","tour.stepsTitle":"Here is the breakdown","tour.stepsBody":"AI turns the task into small steps; start with the first one.","tour.doneTitle":"Finish a step","tour.doneBody":"Click Done. The step is completed and its record goes to the right.","tour.recordTitle":"Your records live here","tour.recordBody":"Every step keeps a record; if you write nothing, the step name is used.","tour.next":"Next","tour.finish":"Start my task","tour.skip":"Skip demo","tour.finished":"Demo finished. Start your own task.",
+      "ad.title":"Explore more focus tools?","ad.open":"View the FocusDesk poster","ad.badge":"Ad","ad.view":"View full poster","ad.dialogTitle":"FocusDesk · Product spotlight","ad.description":"FocusDesk pairs a computer workbench with a desk e-paper display to show the current task, progress and next action. Product concept illustration; poster text is in Chinese.",
       "settings.title":"Settings","settings.appearance":"Appearance","settings.modelNote":"Leave blank to use the keyless channel; your own endpoint is tried first once configured.","settings.done":"Done",
       "reset.title":"Clear this task?","reset.sub":"This clears the current task name, steps, notes and timer. It cannot be undone. Other tasks are not affected.","reset.cancel":"Cancel","reset.confirm":"Clear this task",
       "cfg.url":"Endpoint","cfg.urlPh":"default: text.pollinations.ai/openai (no key)",
@@ -5820,6 +5865,16 @@ html { scroll-padding-bottom: var(--chat-space); }
   });
   $("#helpBtn").addEventListener("click", function(){ $("#helpDlg").showModal(); });
   $("#helpClose").addEventListener("click", function(){ $("#helpDlg").close(); });
+  const toolAdDialog = $("#toolAdDialog");
+  $("#toolAdOpen").addEventListener("click", function(){
+    if(!toolAdDialog.open) toolAdDialog.showModal();
+  });
+  $("#toolAdClose").addEventListener("click", function(){ toolAdDialog.close(); });
+  toolAdDialog.addEventListener("click", function(e){
+    const r = toolAdDialog.getBoundingClientRect();
+    if(e.target === toolAdDialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) toolAdDialog.close();
+  });
+  toolAdDialog.addEventListener("close", function(){ $("#toolAdOpen").focus(); });
   $("#startBtn").addEventListener("click", requestBreakdown);
   $("#granClose").addEventListener("click", function(){ $("#granDlg").close(); });
   $("#granAsk").addEventListener("click", function(){
